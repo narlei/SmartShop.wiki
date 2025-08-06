@@ -1,5 +1,3 @@
-# uFeature Concept
-
 ## What is a uFeature?
 
 A **uFeature** is a self-contained, reusable module that encapsulates a specific business capability or technical functionality. The "u" prefix stands for "micro" or "unit", emphasizing the modular and atomic nature of each feature.
