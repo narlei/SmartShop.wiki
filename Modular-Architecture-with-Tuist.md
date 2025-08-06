@@ -1,5 +1,3 @@
-# Modular Architecture with Tuist
-
 ## Overview
 
 This project implements a **modular architecture** using [Tuist](https://tuist.io/) for project generation and dependency management. Each module follows the **Interface/Implementation pattern** to ensure clean separation of concerns and maintainable code.
@@ -212,86 +210,6 @@ let mockNetworkService = MockNetworkService()
 let homeViewController = HomeFactory.makeViewController(
     networkService: mockNetworkService
 )
-```
-
-## Advanced Patterns
-
-### Factory Pattern Implementation
-```swift
-// Interface
-public protocol HomeFactoryProtocol {
-    static func makeViewController() -> HomeViewControllerProtocol
-}
-
-// Implementation
-public final class HomeFactory: HomeFactoryProtocol {
-    public static func makeViewController() -> HomeViewControllerProtocol {
-        let networkService = NetworkFactory.makeService()
-        let repository = HomeRepository(networkService: networkService)
-        let viewModel = HomeViewModel(repository: repository)
-        return HomeViewController(viewModel: viewModel)
-    }
-}
-```
-
-### Repository Pattern with Protocols
-```swift
-// Interface
-public protocol TaskRepositoryProtocol {
-    func fetchTasks() async throws -> [Task]
-    func saveTask(_ task: Task) async throws
-}
-
-// Implementation
-internal final class TaskRepository: TaskRepositoryProtocol {
-    private let networkService: NetworkServiceProtocol
-    private let cacheService: CacheServiceProtocol
-    
-    init(networkService: NetworkServiceProtocol, 
-         cacheService: CacheServiceProtocol) {
-        self.networkService = networkService
-        self.cacheService = cacheService
-    }
-    
-    func fetchTasks() async throws -> [Task] {
-        // Try cache first, then network
-        if let cachedTasks = try? await cacheService.getTasks() {
-            return cachedTasks
-        }
-        
-        let tasks = try await networkService.fetchTasks()
-        try? await cacheService.saveTasks(tasks)
-        return tasks
-    }
-}
-```
-
-## Testing Strategy
-
-### Unit Tests
-Test individual components in isolation:
-```swift
-final class TaskRepositoryTests: XCTestCase {
-    func testFetchTasksUsesCache() async throws {
-        // Given
-        let mockNetwork = MockNetworkService()
-        let mockCache = MockCacheService()
-        let repository = TaskRepository(
-            networkService: mockNetwork,
-            cacheService: mockCache
-        )
-        
-        mockCache.tasksToReturn = [Task(title: "Cached Task")]
-        
-        // When
-        let tasks = try await repository.fetchTasks()
-        
-        // Then
-        XCTAssertEqual(tasks.count, 1)
-        XCTAssertEqual(tasks.first?.title, "Cached Task")
-        XCTAssertFalse(mockNetwork.fetchTasksCalled)
-    }
-}
 ```
 
 ### Integration Tests
